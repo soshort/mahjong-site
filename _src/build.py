@@ -23,11 +23,11 @@ from pathlib import Path
 
 SITE = "https://mahjong.stepanz.dev"
 PLAY = "https://play.google.com/store/apps/details?id=dev.stepanz.mahjong"
-YT = "jJtRhSpjbx8"
+YT = "SwJU6sJgRvo"  # ролик 30.11 (37 с), обложка — его последний кадр (assets)
 ROOT = Path(__file__).resolve().parent.parent
 GAME = ROOT.parent / "mahjong"
 HOWTO_FILE = "how-to-play.html"
-DATE = "2026-11-24"
+DATE = "2026-12-04"
 # Иконки мини-игры (пары) и падающих тайлов — номера в атласе игры
 # (shared/tiles/icons.png, tiles.json).
 DEMO_ICONS = [63, 79, 77, 68, 50, 49]
@@ -59,6 +59,14 @@ def doc_path(lang: str, file: str) -> str:
 
 def play_url(lang: str) -> str:
     return f"{PLAY}&hl={L[lang]['play_hl']}"
+
+
+def feature(lang: str) -> str:
+    """Главное изображение Play — картинка ссылки (og:image): у русского своя
+    надпись на табличке, остальным — английская. Метка версии — мессенджеры
+    держат превью ссылки по адресу картинки."""
+    name = "img/feature-ru.jpg" if lang == "ru" else "img/feature.jpg"
+    return f"{SITE}/{name}?v={ver(name)}"
 
 
 def ver(name: str) -> str:
@@ -95,6 +103,7 @@ def head(lang: str, file: str, title: str, desc: str, og_type: str, extra: str) 
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{url}">
 {alternates(file)}
+<link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/icon.png?v={ver('icon.png')}">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v={ver('apple-touch-icon.png')}">
 <meta name="theme-color" content="#17120d">
@@ -103,7 +112,7 @@ def head(lang: str, file: str, title: str, desc: str, og_type: str, extra: str) 
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{SITE}/img/feature.jpg">
+<meta property="og:image" content="{feature(lang)}">
 <meta property="og:image:width" content="1024">
 <meta property="og:image:height" content="500">
 <meta property="og:locale" content="{L[lang]['og_locale']}">
@@ -139,14 +148,14 @@ def page(lang: str) -> str:
     m, shots = d["main"], d["shots"]
     app = {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": m["h1"],
            "alternateName": "Mazhobe Mahjong", "operatingSystem": "Android", "applicationCategory": "GameApplication",
-           "description": m["desc"], "url": SITE + path(lang), "image": SITE + "/img/feature.jpg",
+           "description": m["desc"], "url": SITE + path(lang), "image": feature(lang),
            "inLanguage": d["hreflang"], "installUrl": play_url(lang),
            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
            "sameAs": [PLAY, "https://youtu.be/" + YT], "author": {"@type": "Person", "name": "Stepan Z"},
            "screenshot": [f"{SITE}/img/{shots}-{k}.webp" for k in SHOTS]}
     video = {"@context": "https://schema.org", "@type": "VideoObject", "name": m["video_name"],
-             "description": m["desc"], "thumbnailUrl": SITE + "/img/trailer.jpg", "uploadDate": "2026-11-24",
-             "duration": "PT36S", "embedUrl": f"https://www.youtube.com/embed/{YT}",
+             "description": m["desc"], "thumbnailUrl": SITE + "/img/trailer.jpg", "uploadDate": "2026-11-30",
+             "duration": "PT37S", "embedUrl": f"https://www.youtube.com/embed/{YT}",
              "contentUrl": f"https://www.youtube.com/watch?v={YT}"}
     faq = d["faq"]
     faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
@@ -284,10 +293,14 @@ def sitemap() -> str:
 
 
 def icons() -> None:
-    """Значок сайта и apple-touch-icon — из значка приложения игры (сборщик
-    иконки в tools/art: shared/icon/icon_256.png, mobile/store/icon_1024.png)."""
+    """Значок сайта, favicon.ico и apple-touch-icon — из значка приложения игры
+    (сборщик иконки в tools/art: shared/icon/icon_256.png,
+    mobile/store/icon_1024.png). favicon.ico в корне берёт Яндекс: без него
+    в выдаче висел значок старого сайта."""
     from PIL import Image
-    Image.open(GAME / "shared/icon/icon_256.png").save(ROOT / "icon.png", optimize=True)
+    icon = Image.open(GAME / "shared/icon/icon_256.png")
+    icon.save(ROOT / "icon.png", optimize=True)
+    icon.convert("RGBA").save(ROOT / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
     Image.open(GAME / "mobile/store/icon_1024.png").convert("RGB").resize((180, 180), Image.LANCZOS).save(
         ROOT / "apple-touch-icon.png", optimize=True)
 
@@ -297,6 +310,15 @@ def assets() -> None:
     from PIL import Image
     icons()
     img = ROOT / "img"
+    for src, out in (("feature_1024x500.png", "feature.jpg"), ("feature_1024x500_ru.png", "feature-ru.jpg")):
+        Image.open(GAME / "mobile/store" / src).convert("RGB").save(img / out, "JPEG", quality=88, optimize=True)
+    trailer = GAME / "mobile/build/trailer/trailer.mp4"  # tools/trailer.sh build; в git его нет
+    if trailer.exists():
+        import subprocess
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-sseof", "-1.5", "-i", str(trailer), "-frames:v", "1",
+                        "-vf", "scale=1280:720:flags=lanczos", "-q:v", "3", str(img / "trailer.jpg")], check=True)
+    else:
+        print("нет", trailer, "— обложка ролика img/trailer.jpg не обновлена")
     (img / "tile").mkdir(parents=True, exist_ok=True)
     tiles = json.loads((GAME / "shared/tiles/tiles.json").read_text())
     atlas = Image.open(GAME / "shared/tiles/icons.png")
