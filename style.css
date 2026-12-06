@@ -16,6 +16,8 @@
   --gold: #f2c95f;
   --gold-deep: #c99a33;
   --link: #f2c95f;
+  /* Поля колонки (.wrap) по бокам: разделители секций отступают на них же. */
+  --gutter: 16px;
 }
 * { box-sizing: border-box; }
 html { color-scheme: dark; }
@@ -27,7 +29,8 @@ body {
 }
 a { color: var(--link); }
 img { max-width: 100%; height: auto; display: block; }
-.wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+/* Только бока: вертикальные отступы — у самих блоков (section, footer). */
+.wrap { max-width: 1040px; margin: 0 auto; padding-inline: var(--gutter); }
 
 header.top {
   display: flex; justify-content: space-between; align-items: center;
@@ -62,7 +65,10 @@ header.top .lang a[aria-current] { color: var(--gold); }
 .free { display: block; margin-top: 10px; color: var(--muted); font-size: 15px; }
 .play.small { font-size: 16px; padding: 11px 18px; }
 
-section { padding: 36px 0; border-top: 1px solid var(--line); }
+section { position: relative; padding: 36px 0; }
+/* Разделитель — по ширине содержимого, не через поля до краёв экрана. */
+section::before, footer::before { content: ""; position: absolute; top: 0; left: var(--gutter); right: var(--gutter);
+  border-top: 1px solid var(--line); }
 section h2 { font-family: "Philosopher", serif; color: var(--gold); font-size: clamp(26px, 4vw, 36px);
   margin: 0 0 16px; text-align: center; }
 
@@ -90,7 +96,7 @@ section h2 { font-family: "Philosopher", serif; color: var(--gold); font-size: c
 .how li { margin: 6px 0; }
 .center { text-align: center; }
 
-footer { border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--muted); font-size: 15px; text-align: center; }
+footer { position: relative; padding: 28px 0 40px; color: var(--muted); font-size: 15px; text-align: center; }
 footer a, footer .contact { margin: 0 8px; }
 footer .contact a { margin: 0; }
 
