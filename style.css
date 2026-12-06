@@ -141,15 +141,15 @@ footer .contact a { margin: 0; }
 .tile { position: absolute; padding: 0; border: 0; background: none; cursor: pointer;
   transition: left .33s cubic-bezier(.3,.8,.3,1), top .33s cubic-bezier(.3,.8,.3,1), width .33s, height .33s; }
 .tile img { position: relative; width: 86%; height: auto; margin: 7%; pointer-events: none; }
-/* Болванка тайла — та же выпечка, что в игре (tile_face.webp: mahjong/mobile/tools/site_tile.gd):
-   холст 352×432, грань 320×392 с полем 2 в левом верхнем углу, бок вправо-вниз. Элемент тайла —
-   грань, болванка выходит за него на поле и бок. */
-.tile::before, .drop::before { content: ""; position: absolute; z-index: -1; left: -.625%; top: -.51%;
-  width: 110%; height: 110.2%; background: url("/img/tile_face.webp") 0 0 / 100% 100% no-repeat; }
+/* Болванка тайла — 3D-тайл игры в покое, без иконки (tile_face.webp: mahjong/mobile/tools/site_tile.gd,
+   доли печатает он): холст 349×430, грань 320×392 в левом верхнем углу, бок вправо-вниз. Элемент
+   тайла — грань, болванка выходит за него на бок. */
+.tile::before, .drop::before { content: ""; position: absolute; z-index: -1; left: 0; top: 0;
+  width: 109.06%; height: 109.69%; background: url("/img/tile_face.webp") 0 0 / 100% 100% no-repeat; }
 .tile::before { filter: drop-shadow(2px 6px 6px rgba(0,0,0,.4)); }
 /* Закрытый тайл — как в игре: болванка с картинкой, умноженные на blocked_tile_tint (0.66, 0.74, 0.92). */
 .tile.blocked { cursor: default; }
-.tile.blocked::after { content: ""; position: absolute; left: -.625%; top: -.51%; width: 110%; height: 110.2%;
+.tile.blocked::after { content: ""; position: absolute; left: 0; top: 0; width: 109.06%; height: 109.69%;
   background: #a8bdeb; mix-blend-mode: multiply; pointer-events: none;
   -webkit-mask: url("/img/tile_face.webp") 0 0 / 100% 100% no-repeat; mask: url("/img/tile_face.webp") 0 0 / 100% 100% no-repeat; }
 .tile:not(.blocked):hover { filter: brightness(1.06); }
