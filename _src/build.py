@@ -23,7 +23,7 @@ from pathlib import Path
 
 SITE = "https://mahjong.stepanz.dev"
 PLAY = "https://play.google.com/store/apps/details?id=dev.stepanz.mahjong"
-YT = "SwJU6sJgRvo"  # ролик 30.11 (37 с), обложка — его последний кадр (assets)
+YT = "ZIp0IS8eR-A"  # ролик 17.12 (35 с, второй режиссёр), обложка — его последний кадр (assets)
 ROOT = Path(__file__).resolve().parent.parent
 GAME = ROOT.parent / "mahjong"
 HOWTO_FILE = "how-to-play.html"
@@ -154,8 +154,8 @@ def page(lang: str) -> str:
            "sameAs": [PLAY, "https://youtu.be/" + YT], "author": {"@type": "Person", "name": "Stepan Z"},
            "screenshot": [f"{SITE}/img/{shots}-{k}.webp" for k in SHOTS]}
     video = {"@context": "https://schema.org", "@type": "VideoObject", "name": m["video_name"],
-             "description": m["desc"], "thumbnailUrl": SITE + "/img/trailer.jpg", "uploadDate": "2026-11-30",
-             "duration": "PT37S", "embedUrl": f"https://www.youtube.com/embed/{YT}",
+             "description": m["desc"], "thumbnailUrl": SITE + "/img/trailer.jpg", "uploadDate": "2026-12-17",
+             "duration": "PT35S", "embedUrl": f"https://www.youtube.com/embed/{YT}",
              "contentUrl": f"https://www.youtube.com/watch?v={YT}"}
     faq = d["faq"]
     faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
@@ -312,7 +312,7 @@ def assets() -> None:
     img = ROOT / "img"
     for src, out in (("feature_1024x500.png", "feature.jpg"), ("feature_1024x500_ru.png", "feature-ru.jpg")):
         Image.open(GAME / "mobile/store" / src).convert("RGB").save(img / out, "JPEG", quality=88, optimize=True)
-    trailer = GAME / "mobile/build/trailer/trailer.mp4"  # tools/trailer.sh build; в git его нет
+    trailer = GAME / "mobile/build/trailer/mazhobe-mobile-motion.mp4"  # director2/build.sh; в git его нет
     if trailer.exists():
         import subprocess
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-sseof", "-1.5", "-i", str(trailer), "-frames:v", "1",
